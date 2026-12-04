@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KronoDent | Panel</title>
+    <style>
+        :root {
+            --negro: #070708; --negro2: #0f0f12; --rojo: #e11d2e; --vivo: #ff3b4e;
+            --texto: #f2f2f4; --suave: #a3a3ad; --borde: rgba(255, 255, 255, 0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--negro); color: var(--texto); font-family: 'Segoe UI', Tahoma, sans-serif; line-height: 1.5; }
+        .oculta { display: none !important; }
+        .suave { color: var(--suave); }
+
+        header {
+            position: sticky; top: 0; z-index: 10;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 12px; padding: 14px 4%;
+            background: rgba(7, 7, 8, 0.95); border-bottom: 1px solid var(--borde);
+        }
+        h1 { font-size: 1.4rem; }
+        h1 span { color: var(--vivo); }
+        nav { display: flex; gap: 6px; flex-wrap: wrap; }
+        .tab {
+            background: transparent; border: 1px solid transparent; color: var(--suave);
+            padding: 9px 18px; border-radius: 8px; cursor: pointer; font-size: 0.95rem;
+        }
+        .tab:hover { color: #fff; }
+        .tab.activa { color: #fff; border-color: var(--vivo); background: rgba(225, 29, 46, 0.15); }
+        .acciones { display: flex; gap: 10px; }
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer;
+            font-size: 0.92rem; text-decoration: none; color: #fff;
+            background: linear-gradient(135deg, var(--rojo), #a30f1c);
+        }
+        .btn.sec { background: #1a1a1f; border: 1px solid rgba(255, 255, 255, 0.12); }
+
+        main { padding: 28px 4% 60px; max-width: 1300px; margin: 0 auto; }
+        h2 { font-size: 1.3rem; margin-bottom: 4px; }
+        h3 { font-size: 1.02rem; margin: 22px 0 10px; color: #ff8a97; }
+
+        .tarjetas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 18px 0; }
+        .dato { background: var(--negro2); border: 1px solid var(--borde); border-radius: 12px; padding: 18px 22px; }
+        .dato b { display: block; font-size: 1.9rem; color: var(--vivo); }
+        .dato span { color: var(--suave); font-size: 0.85rem; }
+
+        .graficos { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+        .grafico { background: var(--negro2); border: 1px solid var(--borde); border-radius: 12px; padding: 20px 22px; }
+        .grafico h3 { margin-top: 0; }
+        .barra-fila { display: grid; grid-template-columns: 150px 1fr 40px; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.88rem; }
+        .barra-etq { color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .barra-pista { background: #1a1a1f; border-radius: 6px; height: 14px; overflow: hidden; }
+        .barra-relleno { height: 100%; background: linear-gradient(90deg, var(--rojo), var(--vivo)); border-radius: 6px; transition: width 0.6s; }
+        .barra-val { text-align: right; }
+
+        input, select {
+            padding: 11px 12px; border-radius: 8px; font-size: 0.95rem;
+            border: 1px solid rgba(255, 255, 255, 0.1); background: #0a0a0c; color: var(--texto);
+        }
+        input:focus, select:focus { outline: none; border-color: var(--vivo); }
+        .buscador { width: 100%; max-width: 380px; margin: 14px 0; }
+
+        .tabla { overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; }
+        th, td { padding: 11px 14px; text-align: left; font-size: 0.88rem; }
+        th { background: #15151a; color: #ff8a97; position: sticky; top: 0; }
+        tr:nth-child(even) td { background: #0c0c0f; }
+        tr.clic { cursor: pointer; }
+        tr:hover td { background: #1a0d10; }
+        .vacio { padding: 20px; text-align: center; color: var(--suave); }
+
+        .ficha { margin-top: 26px; background: var(--negro2); border: 1px solid rgba(255, 59, 78, 0.4); border-radius: 14px; padding: 24px; }
+        .ficha-cab { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+        .dos { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 10px; }
+        .trat { border-left: 3px solid var(--vivo); background: #0a0a0c; border-radius: 0 10px 10px 0; padding: 12px 16px; margin-bottom: 10px; }
+        .trat .fila { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .trat small { color: var(--suave); }
+        .badge { font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; }
+        .est-ok { background: rgba(60, 200, 110, 0.18); color: #7be3a1; }
+        .est-curso { background: rgba(255, 190, 60, 0.18); color: #ffd27a; }
+        .est-pend { background: rgba(255, 59, 78, 0.18); color: #ff8a97; }
+        .campo { margin-bottom: 10px; }
+        .campo label { display: block; font-size: 0.8rem; color: var(--suave); margin-bottom: 4px; }
+        .campo input, .campo select { width: 100%; }
+        #f-msg { margin-top: 8px; font-size: 0.9rem; min-height: 20px; }
+        .mini { font-size: 0.88rem; padding: 8px 0; border-bottom: 1px solid var(--borde); display: flex; justify-content: space-between; gap: 10px; }
+
+        @media (max-width: 700px) {
+            .barra-fila { grid-template-columns: 110px 1fr 34px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Krono<span>Dent</span> · Panel</h1>
+        <nav>
+            <button class="tab activa" data-vista="resumen">Resumen</button>
+            <button class="tab" data-vista="clientes">Clientes</button>
+            <button class="tab" data-vista="citas">Citas</button>
+            <button class="tab" data-vista="fondo">Fondo infantil</button>
+        </nav>
+        <div class="acciones">
+            <a class="btn" href="/api/admin/excel">Descargar Excel</a>
+            <button class="btn sec" id="salir">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- RESUMEN -->
+        <section id="vista-resumen" class="vista">
+            <h2>Resumen general</h2>
+            <p class="suave">Indicadores de la clínica. Se actualizan solos cada 5 segundos.</p>
+
+            <div class="tarjetas">
+                <div class="dato"><b id="r-citas">0</b><span>Citas registradas</span></div>
+                <div class="dato"><b id="r-clientes">0</b><span>Clientes</span></div>
+                <div class="dato"><b id="r-miembros">0</b><span>Con membresía</span></div>
+                <div class="dato"><b id="r-trat">0</b><span>Tratamientos</span></div>
+            </div>
+
+            <h3>Fondo infantil</h3>
+            <div class="tarjetas">
+                <div class="dato"><b id="r-aportado">S/ 0.00</b><span>Total aportado</span></div>
+                <div class="dato"><b id="r-usado">S/ 0.00</b><span>Total usado</span></div>
+                <div class="dato"><b id="r-saldo">S/ 0.00</b><span>Saldo disponible</span></div>
+            </div>
+
+            <div class="graficos">
+                <div class="grafico"><h3>Citas por mes</h3><div id="g-mes"></div></div>
+                <div class="grafico"><h3>Citas por sillón</h3><div id="g-sillon"></div></div>
+                <div class="grafico"><h3>Clientes por membresía</h3><div id="g-mem"></div></div>
+                <div class="grafico"><h3>Tratamientos por especialidad</h3><div id="g-esp"></div></div>
+            </div>
+        </section>
+
+        <!-- CLIENTES -->
+        <section id="vista-clientes" class="vista oculta">
+            <h2>Clientes</h2>
+            <p class="suave">Haz clic en un cliente para ver su historial.</p>
+            <input type="text" id="cl-buscar" class="buscador" placeholder="Buscar por nombre, DNI o correo...">
+            <div id="cl-tabla"></div>
+
+            <div id="ficha" class="ficha oculta">
+                <div class="ficha-cab">
+                    <div>
+                        <h2 id="f-nombre"></h2>
+                        <p id="f-datos" class="suave"></p>
+                    </div>
+                    <button class="btn sec" id="f-cerrar">Cerrar ficha</button>
+                </div>
+
+                <div class="dos">
+                    <div>
+                        <h3>Historial de tratamientos</h3>
+                        <div id="f-trat"></div>
+                    </div>
+                    <div>
+                        <h3>Registrar tratamiento</h3>
+                        <form id="f-form">
+                            <div class="campo"><label for="t-fecha">Fecha</label><input type="date" id="t-fecha" required></div>
+                            <div class="campo">
+                                <label for="t-esp">Especialidad</label>
+                                <select id="t-esp" required>
+                                    <option>Odontología general</option>
+                                    <option>Ortodoncia</option>
+                                    <option>Odontopediatría</option>
+                                    <option>Estética dental</option>
+                                    <option>Endodoncia</option>
+                                    <option>Periodoncia</option>
+                                    <option>Implantes y rehabilitación</option>
+                                    <option>Cirugía oral</option>
+                                </select>
+                            </div>
+                            <div class="campo"><label for="t-desc">Descripción</label><input type="text" id="t-desc" maxlength="200" required></div>
+                            <div class="campo">
+                                <label for="t-estado">Estado</label>
+                                <select id="t-estado">
+                                    <option>Pendiente</option>
+                                    <option>En curso</option>
+                                    <option>Completado</option>
+                                </select>
+                            </div>
+                            <div class="campo"><label for="t-notas">Notas</label><input type="text" id="t-notas" maxlength="300"></div>
+                            <button class="btn" type="submit">Guardar tratamiento</button>
+                            <p id="f-msg"></p>
+                        </form>
+
+                        <h3>Citas</h3>
+                        <div id="f-citas"></div>
+                        <h3>Aportes al fondo</h3>
+                        <div id="f-aportes"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CITAS -->
+        <section id="vista-citas" class="vista oculta">
+            <h2>Citas</h2>
+            <p class="suave" id="c-total"></p>
+            <input type="text" id="c-buscar" class="buscador" placeholder="Buscar por nombre, DNI, sillón, fecha...">
+            <div id="c-tabla"></div>
+        </section>
+
+        <!-- FONDO INFANTIL -->
+        <section id="vista-fondo" class="vista oculta">
+            <h2>Fondo infantil</h2>
+            <p class="suave">Seguimiento de lo que entra al fondo y en qué se usa.</p>
+            <div class="tarjetas">
+                <div class="dato"><b id="fo-aportado">S/ 0.00</b><span>Total aportado</span></div>
+                <div class="dato"><b id="fo-usado">S/ 0.00</b><span>Total usado</span></div>
+                <div class="dato"><b id="fo-saldo">S/ 0.00</b><span>Saldo disponible</span></div>
+            </div>
+            <h3>Uso del fondo (tratamientos infantiles)</h3>
+            <div id="fo-usos"></div>
+            <h3>Últimos aportes</h3>
+            <div id="fo-aportes"></div>
+        </section>
+    </main>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const dinero = (n) => 'S/ ' + Number(n).toFixed(2);
+
+        // Crea un elemento con texto seguro (nunca interpreta HTML)
+        function el(etiqueta, clase, texto) {
+            const e = document.createElement(etiqueta);
+            if (clase) e.className = clase;
+            if (texto !== undefined && texto !== null) e.textContent = String(texto);
+            return e;
+        }
+
+        // Llamada al servidor; si la sesión caducó, vuelve al login
+        async function api(url, opciones) {
+            const r = await fetch(url, opciones);
+            if (r.status === 401) {
+                location.href = '/admin';
+                throw new Error('Sesión caducada');
+            }
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.error || 'Error del servidor');
+            return d;
+        }
+
+        // Tabla genérica
+        function tabla(columnas, filas, alClic) {
+            const caja = el('div', 'tabla');
+            const t = el('table');
+            const cab = el('tr');
+            columnas.forEach((c) => cab.append(el('th', '', c.titulo)));
+            const thead = el('thead');
+            thead.append(cab);
+            const tbody = el('tbody');
+            filas.forEach((f) => {
+                const tr = el('tr');
+                columnas.forEach((c) => {
+                    const valor = c.formato ? c.formato(f[c.clave]) : f[c.clave];
+                    tr.append(el('td', '', valor));
+                });
+                if (alClic) {
+                    tr.classList.add('clic');
+                    tr.addEventListener('click', () => alClic(f));
+                }
+                tbody.append(tr);
+            });
+            t.append(thead, tbody);
+            caja.append(t);
+            if (!filas.length) caja.append(el('p', 'vacio', 'Sin resultados'));
+            return caja;
+        }
+
+        // Gráfico de barras horizontales hecho solo con HTML y CSS
+        function barras(id, datos) {
+            const cont = $(id);
+            cont.textContent = '';
+            if (!datos.length) { cont.append(el('p', 'vacio', 'Sin datos')); return; }
+            const max = Math.max(1, ...datos.map((d) => d.total));
+            datos.forEach((d) => {
+                const fila = el('div', 'barra-fila');
+                const pista = el('div', 'barra-pista');
+                const relleno = el('div', 'barra-relleno');
+                relleno.style.width = (d.total / max * 100) + '%';
+                pista.append(relleno);
+                fila.append(el('span', 'barra-etq', d.etiqueta), pista, el('b', 'barra-val', d.total));
+                cont.append(fila);
+            });
+        }
+
+        // ---------- RESUMEN ----------
+        async function cargarResumen() {
+            const d = await api('/api/admin/resumen');
+            $('r-citas').textContent = d.totales.citas;
+            $('r-clientes').textContent = d.totales.clientes;
+            $('r-miembros').textContent = d.totales.miembros;
+            $('r-trat').textContent = d.totales.tratamientos;
+            $('r-aportado').textContent = dinero(d.fondo.aportado);
+            $('r-usado').textContent = dinero(d.fondo.usado);
+            $('r-saldo').textContent = dinero(d.fondo.saldo);
+            barras('g-mes', d.citasPorMes);
+            barras('g-sillon', d.citasPorSillon);
+            barras('g-mem', d.clientesPorMembresia);
+            barras('g-esp', d.tratamientosPorEspecialidad);
+        }
+
+        // ---------- CLIENTES ----------
+        let clientes = [];
+        let dniActual = null;
+
+        async function cargarClientes() {
+            clientes = await api('/api/admin/clientes');
+            dibujarClientes();
+        }
+
+        function dibujarClientes() {
+            const q = $('cl-buscar').value.toLowerCase();
+            const lista = clientes.filter((c) => Object.values(c).join(' ').toLowerCase().includes(q));
+            const caja = $('cl-tabla');
+            caja.textContent = '';
+            caja.append(tabla([
+                { titulo: 'DNI', clave: 'dni' },
+                { titulo: 'Nombre', clave: 'nombre' },
+                { titulo: 'Teléfono', clave: 'telefono' },
+                { titulo: 'Correo', clave: 'correo' },
+                { titulo: 'Membresía', clave: 'membresia' },
+                { titulo: 'Citas', clave: 'citas' },
+                { titulo: 'Tratamientos', clave: 'tratamientos' }
+            ], lista, (c) => abrirFicha(c.dni)));
+        }
+
+        const claseEstado = { 'Completado': 'est-ok', 'En curso': 'est-curso', 'Pendiente': 'est-pend' };
+
+        async function abrirFicha(dni) {
+            const d = await api('/api/admin/clientes/' + dni);
+            dniActual = dni;
+
+            $('f-nombre').textContent = d.cliente.nombre;
+            $('f-datos').textContent = 'DNI ' + d.cliente.dni + ' · ' + d.cliente.telefono +
+                ' · ' + d.cliente.correo + ' · ' + d.cliente.membresia;
+
+            const trat = $('f-trat');
+            trat.textContent = '';
+            if (!d.tratamientos.length) trat.append(el('p', 'vacio', 'Sin tratamientos registrados'));
+            d.tratamientos.forEach((t) => {
+                const caja = el('div', 'trat');
+                const fila = el('div', 'fila');
+                fila.append(el('b', '', t.especialidad), el('span', 'badge ' + (claseEstado[t.estado] || ''), t.estado));
+                caja.append(fila, el('div', '', t.descripcion), el('small', '', t.fecha + (t.notas ? ' · ' + t.notas : '')));
+                trat.append(caja);
+            });
+
+            const citas = $('f-citas');
+            citas.textContent = '';
+            if (!d.citas.length) citas.append(el('p', 'vacio', 'Sin citas'));
+            d.citas.forEach((c) => {
+                const fila = el('div', 'mini');
+                fila.append(el('span', '', c.fecha + ' ' + c.hora + ' · ' + c.sillon), el('span', 'suave', c.motivo));
+                citas.append(fila);
+            });
+
+            const aportes = $('f-aportes');
+            aportes.textContent = '';
+            if (!d.aportes.length) aportes.append(el('p', 'vacio', 'Sin aportes'));
+            d.aportes.forEach((a) => {
+                const fila = el('div', 'mini');
+                fila.append(el('span', '', a.fecha + ' · ' + a.tipo), el('b', '', dinero(a.monto)));
+                aportes.append(fila);
+            });
+
+            $('t-fecha').value = new Date().toISOString().split('T')[0];
+            $('f-msg').textContent = '';
+            $('ficha').classList.remove('oculta');
+            $('ficha').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        $('cl-buscar').addEventListener('input', dibujarClientes);
+        $('f-cerrar').addEventListener('click', () => $('ficha').classList.add('oculta'));
+
+        $('f-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = $('f-msg');
+            try {
+                await api('/api/admin/clientes/' + dniActual + '/tratamientos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fecha: $('t-fecha').value,
+                        especialidad: $('t-esp').value,
+                        descripcion: $('t-desc').value,
+                        estado: $('t-estado').value,
+                        notas: $('t-notas').value
+                    })
+                });
+                $('t-desc').value = '';
+                $('t-notas').value = '';
+                await abrirFicha(dniActual);
+                await cargarClientes();
+                msg.style.color = '#7be3a1';
+                msg.textContent = 'Tratamiento guardado.';
+            } catch (err) {
+                msg.style.color = '#ff8a8a';
+                msg.textContent = err.message;
+            }
+        });
+
+        // ---------- CITAS ----------
+        let citas = [];
+
+        async function cargarCitas() {
+            citas = await api('/api/admin/citas');
+            dibujarCitas();
+        }
+
+        function dibujarCitas() {
+            const q = $('c-buscar').value.toLowerCase();
+            const lista = citas.filter((c) => Object.values(c).join(' ').toLowerCase().includes(q));
+            $('c-total').textContent = lista.length + ' citas';
+            const caja = $('c-tabla');
+            caja.textContent = '';
+            caja.append(tabla([
+                { titulo: 'DNI', clave: 'dni' },
+                { titulo: 'Nombre', clave: 'nombre' },
+                { titulo: 'Teléfono', clave: 'telefono' },
+                { titulo: 'Correo', clave: 'correo' },
+                { titulo: 'Fecha', clave: 'fecha' },
+                { titulo: 'Hora', clave: 'hora' },
+                { titulo: 'Sillón', clave: 'sillon' },
+                { titulo: 'Motivo', clave: 'motivo' },
+                { titulo: 'Membresía', clave: 'membresia' }
+            ], lista));
+        }
+
+        $('c-buscar').addEventListener('input', dibujarCitas);
+
+        // ---------- FONDO INFANTIL ----------
+        async function cargarFondo() {
+            const d = await api('/api/admin/fondo');
+            $('fo-aportado').textContent = dinero(d.resumen.aportado);
+            $('fo-usado').textContent = dinero(d.resumen.usado);
+            $('fo-saldo').textContent = dinero(d.resumen.saldo);
+
+            const usos = $('fo-usos');
+            usos.textContent = '';
+            usos.append(tabla([
+                { titulo: 'Fecha', clave: 'fecha' },
+                { titulo: 'Tratamiento', clave: 'tratamiento' },
+                { titulo: 'Beneficiario', clave: 'beneficiario' },
+                { titulo: 'Costo', clave: 'costo', formato: dinero }
+            ], d.usos));
+
+            const aportes = $('fo-aportes');
+            aportes.textContent = '';
+            aportes.append(tabla([
+                { titulo: 'Fecha', clave: 'fecha' },
+                { titulo: 'Aportante', clave: 'aportante' },
+                { titulo: 'Tipo', clave: 'tipo' },
+                { titulo: 'Monto', clave: 'monto', formato: dinero }
+            ], d.aportes));
+        }
+
+        // ---------- PESTAÑAS ----------
+        const cargadores = {
+            resumen: cargarResumen,
+            clientes: cargarClientes,
+            citas: cargarCitas,
+            fondo: cargarFondo
+        };
+        let vistaActual = 'resumen';
+
+        function mostrar(vista) {
+            vistaActual = vista;
+            document.querySelectorAll('.vista').forEach((s) => {
+                s.classList.toggle('oculta', s.id !== 'vista-' + vista);
+            });
+            document.querySelectorAll('.tab').forEach((b) => {
+                b.classList.toggle('activa', b.dataset.vista === vista);
+            });
+            cargadores[vista]().catch(() => {});
+        }
+
+        document.querySelectorAll('.tab').forEach((b) => {
+            b.addEventListener('click', () => mostrar(b.dataset.vista));
+        });
+
+        $('salir').addEventListener('click', async () => {
+            await fetch('/api/logout', { method: 'POST' });
+            location.href = '/admin';
+        });
+
+        // Refresco automático cada 5 segundos
+        setInterval(() => {
+            if (vistaActual === 'resumen') cargarResumen().catch(() => {});
+            if (vistaActual === 'citas' && $('c-buscar').value === '') cargarCitas().catch(() => {});
+        }, 5000);
+
+        mostrar('resumen');
+    </script>
+</body>
+</html>
